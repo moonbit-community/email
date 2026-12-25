@@ -77,8 +77,9 @@ pub struct ContentType {
   sub_type : String
   parameters : Array[HeaderParam]
 }
+#alias(new, pending_deprecated)
+pub fn ContentType::ContentType(String, String, Array[HeaderParam]) -> Self
 pub fn ContentType::application_octet_stream() -> Self
-pub fn ContentType::new(String, String, Array[HeaderParam]) -> Self
 pub fn ContentType::text_html() -> Self
 pub fn ContentType::text_plain() -> Self
 
@@ -112,7 +113,8 @@ pub struct HeaderParam {
   name : String
   value : String
 }
-pub fn HeaderParam::new(String, String) -> Self
+#alias(new, pending_deprecated)
+pub fn HeaderParam::HeaderParam(String, String) -> Self
 
 #derive(Eq, @debug.Debug)
 pub struct Mailbox {

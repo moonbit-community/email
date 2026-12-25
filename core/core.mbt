@@ -153,7 +153,8 @@ pub struct Envelope {
 }
 
 ///|
-pub fn ContentType::new(
+#alias(new, pending_deprecated="Use `ContentType(...)` instead")
+pub fn ContentType::ContentType(
   top_level : String,
   sub_type : String,
   parameters : Array[HeaderParam],
@@ -262,7 +263,8 @@ pub fn AttachmentSource::file_path(path : String) -> AttachmentSource {
 }
 
 ///|
-pub fn HeaderParam::new(name : String, value : String) -> HeaderParam {
+#alias(new, pending_deprecated="Use `HeaderParam(...)` instead")
+pub fn HeaderParam::HeaderParam(name : String, value : String) -> HeaderParam {
   { name, value, }
 }
 

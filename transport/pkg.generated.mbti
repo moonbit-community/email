@@ -53,8 +53,9 @@ pub struct FakeTransport {
   records : Array[DeliveryRecord]
   mut closed : Bool
 }
+#alias(new, pending_deprecated)
+pub fn FakeTransport::FakeTransport() -> Self
 pub fn FakeTransport::close(Self) -> Unit
-pub fn FakeTransport::new() -> Self
 pub fn FakeTransport::records(Self) -> Array[DeliveryRecord]
 pub fn FakeTransport::send(Self, @core.Envelope, String) -> Result[DeliveryOutcome, TransportError]
 pub fn FakeTransport::send_message(Self, @core.Envelope, @core.Message) -> Result[DeliveryOutcome, TransportError]
@@ -72,9 +73,10 @@ pub struct FileTransport {
   mut next_index : Int32
   mut closed : Bool
 }
+#alias(new, pending_deprecated)
+pub fn FileTransport::FileTransport(String) -> Self
 pub fn FileTransport::artifacts(Self) -> Array[FileArtifact]
 pub fn FileTransport::close(Self) -> Unit
-pub fn FileTransport::new(String) -> Self
 pub async fn FileTransport::send(Self, @core.Envelope, String) -> Result[DeliveryOutcome, TransportError]
 pub async fn FileTransport::send_message(Self, @core.Envelope, @core.Message) -> Result[DeliveryOutcome, TransportError]
 
@@ -124,7 +126,8 @@ pub struct SmtpConfig {
   retry_policy : SmtpRetryPolicy
   reuse_connection : Bool
 }
-pub fn SmtpConfig::new(String, Int32, hello_name? : String, security? : SmtpSecurity, auth? : SmtpAuth, tls_trust? : SmtpTlsTrust, timeouts? : SmtpTimeouts, retry_policy? : SmtpRetryPolicy, reuse_connection? : Bool) -> Self
+#alias(new, pending_deprecated)
+pub fn SmtpConfig::SmtpConfig(String, Int32, hello_name? : String, security? : SmtpSecurity, auth? : SmtpAuth, tls_trust? : SmtpTlsTrust, timeouts? : SmtpTimeouts, retry_policy? : SmtpRetryPolicy, reuse_connection? : Bool) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum SmtpPhase {
@@ -150,7 +153,8 @@ pub struct SmtpRetryPolicy {
   retry_on_timeout : Bool
   retry_on_transient_failure : Bool
 }
-pub fn SmtpRetryPolicy::new(max_retries? : Int32, retry_delay_ms? : Int32, retry_on_connection_failure? : Bool, retry_on_timeout? : Bool, retry_on_transient_failure? : Bool) -> Self
+#alias(new, pending_deprecated)
+pub fn SmtpRetryPolicy::SmtpRetryPolicy(max_retries? : Int32, retry_delay_ms? : Int32, retry_on_connection_failure? : Bool, retry_on_timeout? : Bool, retry_on_transient_failure? : Bool) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum SmtpSecurity {
@@ -167,7 +171,8 @@ pub struct SmtpTimeouts {
   data_ms : Int32
   idle_ms : Int32
 }
-pub fn SmtpTimeouts::new(connect_ms? : Int32, greeting_ms? : Int32, command_ms? : Int32, data_ms? : Int32, idle_ms? : Int32) -> Self
+#alias(new, pending_deprecated)
+pub fn SmtpTimeouts::SmtpTimeouts(connect_ms? : Int32, greeting_ms? : Int32, command_ms? : Int32, data_ms? : Int32, idle_ms? : Int32) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum SmtpTlsTrust {
@@ -177,9 +182,10 @@ pub(all) enum SmtpTlsTrust {
 }
 
 type SmtpTransport
+#alias(new, pending_deprecated)
+pub fn SmtpTransport::SmtpTransport(SmtpConfig) -> Self
 pub fn SmtpTransport::capabilities(Self) -> SmtpCapabilities?
 pub fn SmtpTransport::close(Self) -> Unit
-pub fn SmtpTransport::new(SmtpConfig) -> Self
 pub async fn SmtpTransport::send(Self, @core.Envelope, String) -> DeliveryOutcome
 pub async fn SmtpTransport::send_message(Self, @core.Envelope, @core.Message) -> DeliveryOutcome
 
@@ -192,9 +198,10 @@ pub struct StubSmtpTransport {
   mut send_count : Int32
   mut closed : Bool
 }
+#alias(new, pending_deprecated)
+pub fn StubSmtpTransport::StubSmtpTransport(pool_size? : Int32, planned_outcomes? : Array[DeliveryOutcome]) -> Self
 pub fn StubSmtpTransport::attempts(Self) -> Array[SmtpAttempt]
 pub fn StubSmtpTransport::close(Self) -> Unit
-pub fn StubSmtpTransport::new(pool_size? : Int32, planned_outcomes? : Array[DeliveryOutcome]) -> Self
 pub fn StubSmtpTransport::send(Self, @core.Envelope, String) -> Result[DeliveryOutcome, TransportError]
 pub fn StubSmtpTransport::send_message(Self, @core.Envelope, @core.Message) -> Result[DeliveryOutcome, TransportError]
 

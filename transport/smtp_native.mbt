@@ -137,7 +137,8 @@ priv struct SendProgress {
 }
 
 ///|
-pub fn SmtpTimeouts::new(
+#alias(new, pending_deprecated="Use `SmtpTimeouts(...)` instead")
+pub fn SmtpTimeouts::SmtpTimeouts(
   connect_ms~ : Int32 = 10_000,
   greeting_ms~ : Int32 = 10_000,
   command_ms~ : Int32 = 10_000,
@@ -148,7 +149,8 @@ pub fn SmtpTimeouts::new(
 }
 
 ///|
-pub fn SmtpRetryPolicy::new(
+#alias(new, pending_deprecated="Use `SmtpRetryPolicy(...)` instead")
+pub fn SmtpRetryPolicy::SmtpRetryPolicy(
   max_retries~ : Int32 = 1,
   retry_delay_ms~ : Int32 = 250,
   retry_on_connection_failure~ : Bool = true,
@@ -181,7 +183,8 @@ pub fn SmtpCapabilities::supports_auth(
 }
 
 ///|
-pub fn SmtpConfig::new(
+#alias(new, pending_deprecated="Use `SmtpConfig(...)` instead")
+pub fn SmtpConfig::SmtpConfig(
   host : String,
   port : Int32,
   hello_name~ : String = "localhost",
@@ -206,7 +209,8 @@ pub fn SmtpConfig::new(
 }
 
 ///|
-pub fn SmtpTransport::new(config : SmtpConfig) -> SmtpTransport {
+#alias(new, pending_deprecated="Use `SmtpTransport(...)` instead")
+pub fn SmtpTransport::SmtpTransport(config : SmtpConfig) -> SmtpTransport {
   {
     config,
     closed: false,
