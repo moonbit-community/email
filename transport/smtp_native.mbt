@@ -116,13 +116,13 @@ priv enum LiveSmtpConnection {
 }
 
 ///|
-pub struct SmtpTransport {
-  priv config : SmtpConfig
-  priv mut closed : Bool
-  priv mut in_flight : Bool
-  priv mut live_connection : LiveSmtpConnection?
-  priv mut last_capabilities : SmtpCapabilities?
-  priv mut last_activity_ms : Int64
+struct SmtpTransport {
+  config : SmtpConfig
+  mut closed : Bool
+  mut in_flight : Bool
+  mut live_connection : LiveSmtpConnection?
+  mut last_capabilities : SmtpCapabilities?
+  mut last_activity_ms : Int64
 }
 
 ///|
