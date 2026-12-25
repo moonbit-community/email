@@ -98,7 +98,8 @@ pub fn DeliveryOutcome::partial(
 }
 
 ///|
-pub fn FakeTransport::new() -> FakeTransport {
+#alias(new, pending_deprecated="Use `FakeTransport(...)` instead")
+pub fn FakeTransport::FakeTransport() -> FakeTransport {
   { records: [], closed: false, }
 }
 
@@ -135,7 +136,8 @@ pub fn FakeTransport::records(self : FakeTransport) -> Array[DeliveryRecord] {
 }
 
 ///|
-pub fn FileTransport::new(root_dir : String) -> FileTransport {
+#alias(new, pending_deprecated="Use `FileTransport(...)` instead")
+pub fn FileTransport::FileTransport(root_dir : String) -> FileTransport {
   { root_dir, artifacts: [], next_index: 0, closed: false, }
 }
 
@@ -218,7 +220,8 @@ pub fn FileTransport::artifacts(self : FileTransport) -> Array[FileArtifact] {
 }
 
 ///|
-pub fn StubSmtpTransport::new(
+#alias(new, pending_deprecated="Use `StubSmtpTransport(...)` instead")
+pub fn StubSmtpTransport::StubSmtpTransport(
   pool_size~ : Int32 = 1,
   planned_outcomes~ : Array[DeliveryOutcome] = [],
 ) -> StubSmtpTransport {
