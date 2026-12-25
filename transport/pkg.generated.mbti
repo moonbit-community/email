@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/email/transport"
 
 import {
@@ -176,9 +176,7 @@ pub(all) enum SmtpTlsTrust {
   CustomPemFile(String)
 }
 
-pub struct SmtpTransport {
-  // private fields
-}
+type SmtpTransport
 pub fn SmtpTransport::capabilities(Self) -> SmtpCapabilities?
 pub fn SmtpTransport::close(Self) -> Unit
 pub fn SmtpTransport::new(SmtpConfig) -> Self
