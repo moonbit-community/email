@@ -1072,7 +1072,7 @@ async fn[S : SmtpSession] collect_multiline_response(
 
 ///|
 fn response_is_final_line(line : String) -> Bool {
-  line.length() >= 4 && line.code_unit_at(3).to_int() == ' '.to_int()
+  line.length() >= 4 && line[3].to_int() == ' '.to_int()
 }
 
 ///|

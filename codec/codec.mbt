@@ -1434,17 +1434,13 @@ fn hex_digit(ch : Char) -> Int32? {
 fn decode_percent_bytes(value : String) -> Bytes raise ParseError {
   let output : Array[Byte] = []
   for index = 0; index < value.length(); {
-    let ch = value.code_unit_at(index).to_int().unsafe_to_char()
+    let ch = value[index].to_int().unsafe_to_char()
     if ch == '%' {
       guard index + 2 < value.length() else {
         raise Malformed("truncated percent escape")
       }
-      let high = hex_digit(
-        value.code_unit_at(index + 1).to_int().unsafe_to_char(),
-      )
-      let low = hex_digit(
-        value.code_unit_at(index + 2).to_int().unsafe_to_char(),
-      )
+      let high = hex_digit(value[index + 1].to_int().unsafe_to_char())
+      let low = hex_digit(value[index + 2].to_int().unsafe_to_char())
       match (high, low) {
         (Some(high), Some(low)) => {
           output.push((high * 16 + low).to_byte())
@@ -1472,7 +1468,7 @@ fn decode_encoded_words(value : String) -> String raise ParseError {
       builder.write_string(decode_encoded_word(token))
       index = end
       while index < value.length() &&
-            value.code_unit_at(index).to_int().unsafe_to_char() == ' ' {
+            value[index].to_int().unsafe_to_char() == ' ' {
         if index + 2 < value.length() && value[index + 1:index + 3] == "=?" {
           index += 1
         } else {
@@ -1482,7 +1478,7 @@ fn decode_encoded_words(value : String) -> String raise ParseError {
         }
       }
     } else {
-      builder.write_char(value.code_unit_at(index).to_int().unsafe_to_char())
+      builder.write_char(value[index].to_int().unsafe_to_char())
       index += 1
     }
   }

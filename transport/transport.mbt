@@ -345,9 +345,9 @@ fn parse_status_code(response : String) -> Int32? {
   if response.length() < 3 {
     return None
   }
-  let c0 = response.code_unit_at(0).to_int()
-  let c1 = response.code_unit_at(1).to_int()
-  let c2 = response.code_unit_at(2).to_int()
+  let c0 = response[0].to_int()
+  let c1 = response[1].to_int()
+  let c2 = response[2].to_int()
   if is_ascii_digit_unit(c0) &&
     is_ascii_digit_unit(c1) &&
     is_ascii_digit_unit(c2) {
