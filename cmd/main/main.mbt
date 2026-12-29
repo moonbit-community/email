@@ -139,7 +139,7 @@ fn print_outcome(outcome : @transport.DeliveryOutcome) -> Unit {
 }
 
 ///|
-async fn main {
+fn main {
   let matches = cli_command().parse()
   let sender_address = option_value(matches, "sender")
   let recipient_address = option_value(matches, "recipient")
