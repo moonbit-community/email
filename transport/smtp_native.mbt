@@ -402,7 +402,10 @@ async fn open_authenticated_connection(
   match config.security {
     Plain => {
       let conn = execute_phase(Connect, config.timeouts.connect_ms, async fn() {
-        @socket.Tcp::connect_to_host(config.host, port=config.port)
+        @socket.Tcp::connect_to_host(
+          config.host,
+          port=smtp_port_to_u16(config.port),
+        )
       })
       errdefer conn.close()
       let session = PlainSmtpSession::{ io: conn, }
@@ -412,7 +415,10 @@ async fn open_authenticated_connection(
     }
     Tls => {
       let conn = execute_phase(Connect, config.timeouts.connect_ms, async fn() {
-        @socket.Tcp::connect_to_host(config.host, port=config.port)
+        @socket.Tcp::connect_to_host(
+          config.host,
+          port=smtp_port_to_u16(config.port),
+        )
       })
       let tls = {
         errdefer conn.close()
@@ -432,7 +438,10 @@ async fn open_authenticated_connection(
     }
     StartTls => {
       let conn = execute_phase(Connect, config.timeouts.connect_ms, async fn() {
-        @socket.Tcp::connect_to_host(config.host, port=config.port)
+        @socket.Tcp::connect_to_host(
+          config.host,
+          port=smtp_port_to_u16(config.port),
+        )
       })
       let tls = {
         errdefer conn.close()
@@ -535,15 +544,15 @@ priv struct PlainSmtpSession {
 
 ///|
 impl SmtpSession for PlainSmtpSession with fn read_line(self) {
-  match self.io.read_until("\r\n") {
-    Some(line) => line
+  match self.io.read_until(b"\r\n") {
+    Some(line) => @utf8.decode(line)
     None => raise ProtocolError("connection closed while reading SMTP response")
   }
 }
 
 ///|
 impl SmtpSession for PlainSmtpSession with fn write_text(self, text) {
-  self.io.write(text)
+  self.io.write(@utf8.encode(text))
 }
 
 ///|
@@ -561,15 +570,15 @@ fn TlsSmtpSession::close(self : TlsSmtpSession) -> Unit {
 
 ///|
 impl SmtpSession for TlsSmtpSession with fn read_line(self) {
-  match self.io.read_until("\r\n") {
-    Some(line) => line
+  match self.io.read_until(b"\r\n") {
+    Some(line) => @utf8.decode(line)
     None => raise ProtocolError("connection closed while reading SMTP response")
   }
 }
 
 ///|
 impl SmtpSession for TlsSmtpSession with fn write_text(self, text) {
-  self.io.write(text)
+  self.io.write(@utf8.encode(text))
 }
 
 ///|
@@ -1142,9 +1151,15 @@ fn dot_stuff_chunk(text : String, at_line_start : Bool) -> (String, Bool) {
 }
 
 ///|
-fn smtp_tls_trust_to_async(
-  trust : SmtpTlsTrust,
-) -> @moonbitlang/async/tls.TrustedRoot {
+fn smtp_port_to_u16(port : Int32) -> UInt16 raise {
+  if port < 0 || port > 65535 {
+    raise ProtocolError("invalid SMTP port: \{port}")
+  }
+  port.to_uint16()
+}
+
+///|
+fn smtp_tls_trust_to_async(trust : SmtpTlsTrust) -> @tls.TrustedRoot {
   match trust {
     SystemRoot => SystemRoot
     InsecureNoVerify => NoVerification

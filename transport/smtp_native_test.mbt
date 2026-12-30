@@ -105,16 +105,16 @@ fn count_prefix(lines : Array[String], prefix : String) -> Int32 {
 
 ///|
 async fn write_multiline_response(
-  conn : @socket.Tcp,
+  writer : @io.Utf8Writer,
   lines : Array[String],
 ) -> Unit {
   if lines.is_empty() {
-    conn.write("250 localhost\r\n")
+    writer.write("250 localhost\r\n")
     return
   }
   for index, line in lines {
     let separator = if index + 1 == lines.length() { " " } else { "-" }
-    conn.write("250" + separator + line + "\r\n")
+    writer.write("250" + separator + line + "\r\n")
   }
 }
 
@@ -153,7 +153,7 @@ async fn run_fake_smtp_server_on(
   defer server.close()
   for scenario in scenarios {
     match @async.with_timeout_opt(500, () => server.accept()) {
-      Some((conn, _)) => {
+      Some(conn) => {
         transcript.connection_count += 1
         handle_fake_smtp_connection(conn, transcript, scenario) catch {
           _ => ()
@@ -175,7 +175,7 @@ async fn run_fake_smtp_server_parallel_on(
   @async.with_task_group() <| group => {
     for scenario in scenarios {
       match @async.with_timeout_opt(500, () => server.accept()) {
-        Some((conn, _)) => {
+        Some(conn) => {
           transcript.connection_count += 1
           group.spawn_bg(async fn() {
             defer conn.close()
@@ -196,21 +196,23 @@ async fn handle_fake_smtp_connection(
   transcript : SmtpTranscript,
   scenario : ConnectionScenario,
 ) -> Unit {
+  let reader = @io.Utf8Reader(conn)
+  let writer = @io.Utf8Writer(conn)
   if scenario.greet_delay_ms > 0 {
     @async.sleep(scenario.greet_delay_ms)
   }
-  conn.write("220 moonbit test smtp\r\n")
+  writer.write("220 moonbit test smtp\r\n")
   let mut rcpt_index = 0
   let mut in_data = false
   let mut login_stage = 0
   for ;; {
-    match conn.read_until("\r\n") {
+    match reader.read_until("\r\n") {
       None => return
       Some(line) => {
         if in_data {
           if line == "." {
             in_data = false
-            conn.write("250 queued\r\n")
+            writer.write("250 queued\r\n")
           } else {
             transcript.data = transcript.data + line + "\n"
           }
@@ -219,28 +221,28 @@ async fn handle_fake_smtp_connection(
         transcript.lines.push(line)
         if login_stage == 1 {
           login_stage = 2
-          conn.write("334 UGFzc3dvcmQ6\r\n")
+          writer.write("334 UGFzc3dvcmQ6\r\n")
           continue
         }
         if login_stage == 2 {
           login_stage = 0
-          conn.write("235 authenticated\r\n")
+          writer.write("235 authenticated\r\n")
           continue
         }
         if line.has_prefix("EHLO ") {
-          write_multiline_response(conn, scenario.ehlo_lines)
+          write_multiline_response(writer, scenario.ehlo_lines)
         } else if line.has_prefix("HELO ") {
-          conn.write("250 localhost\r\n")
+          writer.write("250 localhost\r\n")
         } else if line.has_prefix("AUTH PLAIN ") && scenario.auth_mode == Plain {
-          conn.write("235 authenticated\r\n")
+          writer.write("235 authenticated\r\n")
         } else if line == "AUTH LOGIN" && scenario.auth_mode == Login {
           login_stage = 1
-          conn.write("334 VXNlcm5hbWU6\r\n")
+          writer.write("334 VXNlcm5hbWU6\r\n")
         } else if line.has_prefix("AUTH XOAUTH2 ") &&
           scenario.auth_mode == Xoauth2 {
-          conn.write("235 authenticated\r\n")
+          writer.write("235 authenticated\r\n")
         } else if line.has_prefix("AUTH ") {
-          conn.write("535 authentication failed\r\n")
+          writer.write("535 authentication failed\r\n")
         } else if line.has_prefix("MAIL FROM:") {
           if scenario.close_before_mail_from_response {
             return
@@ -252,25 +254,25 @@ async fn handle_fake_smtp_connection(
           if scenario.mail_from_delay_ms > 0 {
             @async.sleep(scenario.mail_from_delay_ms)
           }
-          conn.write("250 sender ok\r\n")
+          writer.write("250 sender ok\r\n")
         } else if line.has_prefix("RCPT TO:") {
           rcpt_index += 1
           if scenario.reject_second_recipient && rcpt_index == 2 {
-            conn.write("550 rejected\r\n")
+            writer.write("550 rejected\r\n")
           } else {
-            conn.write("250 recipient ok\r\n")
+            writer.write("250 recipient ok\r\n")
           }
         } else if line == "DATA" {
-          conn.write("354 end with <CRLF>.<CRLF>\r\n")
+          writer.write("354 end with <CRLF>.<CRLF>\r\n")
           if scenario.close_after_data_command {
             return
           }
           in_data = true
         } else if line == "QUIT" {
-          conn.write("221 bye\r\n")
+          writer.write("221 bye\r\n")
           return
         } else {
-          conn.write("500 unsupported\r\n")
+          writer.write("500 unsupported\r\n")
         }
       }
     }
@@ -599,14 +601,16 @@ async test "real smtp transport closes cancelled connections and can reconnect" 
       // Cancel during hello, then during delivery, and reconnect after both.
       for begin_delivery in [false, true, false] {
         let sending = group.spawn(() => transport.send(envelope, encoded))
-        let (conn, _) = server.accept()
+        let conn = server.accept()
         defer conn.close()
-        conn.write("220 localhost\r\n")
-        assert_eq(conn.read_until("\r\n"), Some("EHLO localhost"))
+        let reader = @io.Utf8Reader(conn)
+        let writer = @io.Utf8Writer(conn)
+        writer.write("220 localhost\r\n")
+        assert_eq(reader.read_until("\r\n"), Some("EHLO localhost"))
         if begin_delivery {
-          conn.write("250 localhost\r\n")
+          writer.write("250 localhost\r\n")
           assert_eq(
-            conn.read_until("\r\n"),
+            reader.read_until("\r\n"),
             Some("MAIL FROM:<sender@example.com>"),
           )
         }
@@ -617,7 +621,7 @@ async test "real smtp transport closes cancelled connections and can reconnect" 
         } noraise {
           _ => fail("expected cancelled send")
         }
-        assert_eq(conn.read_until("\r\n"), None)
+        assert_eq(reader.read_until("\r\n"), None)
       }
     }
   })

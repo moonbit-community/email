@@ -2,10 +2,6 @@ name = "moonbit-community/email"
 
 version = "0.0.2"
 
-import {
-  "moonbitlang/async@0.22.5",
-}
-
 readme = "README.mbt.md"
 
 repository = "https://github.com/moonbit-community/email"

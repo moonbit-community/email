@@ -155,10 +155,10 @@ async test "render file-backed attachments without loading them into the model" 
   @async.with_task_group() <| group => {
     let root_dir = @fs.tmpdir(prefix="moonbit-email-codec-")
     group.add_defer() <| () => {
-      @async.protect_from_cancel(() => @fs.rmdir(root_dir, recursive=true))
+      @async.protect_from_cancel(() => @fs.remove(root_dir, recursive=true))
     }
     let path = root_dir + "/report.txt"
-    @fs.write_file(path, "streamed attachment", create_mode=CreateOrTruncate)
+    @fs.write_text(path, "streamed attachment", create_mode=CreateOrTruncate)
     let from = guard_ok(@core.Mailbox::address_only("sender@example.com"))
     let to = guard_ok(@core.Mailbox::address_only("reader@example.com"))
     let attachment = guard_ok(
