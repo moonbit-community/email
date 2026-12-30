@@ -357,7 +357,7 @@ async fn[W : MimeWriter] write_base64_file(writer : W, path : String) -> Unit {
   defer file.close()
   let pending : Array[Byte] = []
   let mut first = true
-  while file.read_some(max_len=4096) is Some(chunk) {
+  while file.read() is Some(chunk) {
     for byte in chunk {
       pending.push(byte)
     }
@@ -386,7 +386,7 @@ async fn[W : MimeWriter] write_base64_file(writer : W, path : String) -> Unit {
 async fn[W : MimeWriter] write_raw_file(writer : W, path : String) -> Unit {
   let file = @fs.open(path, mode=ReadOnly)
   defer file.close()
-  while file.read_some(max_len=4096) is Some(chunk) {
+  while file.read() is Some(chunk) {
     writer.write_text(bytes_to_ascii_string(chunk.to_array()))
   }
 }

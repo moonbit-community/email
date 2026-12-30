@@ -148,7 +148,7 @@ priv struct FileMimeWriter {
 
 ///|
 impl @codec.MimeWriter for FileMimeWriter with fn write_text(self, text) {
-  self.file.write(text)
+  self.file.text.write(text)
 }
 
 ///|
@@ -167,7 +167,7 @@ pub async fn FileTransport::send(
     if !@fs.exists(self.root_dir) {
       @fs.mkdir(self.root_dir, recursive=true)
     }
-    @fs.write_file(artifact_path, encoded_message, create_mode=CreateOrTruncate)
+    @fs.write_text(artifact_path, encoded_message, create_mode=CreateOrTruncate)
   } catch {
     err => return Err(IoFailure(err.to_string()))
   }
@@ -200,7 +200,7 @@ pub async fn FileTransport::send_message(
     )
     defer file.close()
     @codec.write_to(FileMimeWriter::{ file, }, message)
-    let encoded = @fs.read_file(artifact_path).text()
+    let encoded = @fs.read_text(artifact_path)
     self.next_index += 1
     self.artifacts.push({ path: artifact_path, content: encoded, })
     Ok(DeliveryOutcome::all_accepted(envelope.rcpt_to))

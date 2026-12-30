@@ -61,13 +61,13 @@ async test "file transport writes eml artifacts for inspection" {
   @async.with_task_group() <| group => {
     let root_dir = @fs.tmpdir(prefix="moonbit-email-outbox-")
     group.add_defer() <| () => {
-      @async.protect_from_cancel(() => @fs.rmdir(root_dir, recursive=true))
+      @async.protect_from_cancel(() => @fs.remove(root_dir, recursive=true))
     }
     let (envelope, _, encoded) = sample_message()
     let transport = @transport.FileTransport::new(root_dir)
     let outcome = guard_ok(transport.send(envelope, encoded))
     let artifact_path = root_dir + "/message-0001.eml"
-    let disk_content = @fs.read_file(artifact_path).text()
+    let disk_content = @fs.read_text(artifact_path)
     assert_true(outcome.accepted == envelope.rcpt_to)
     assert_true(transport.artifacts().length() == 1)
     assert_true(transport.artifacts()[0].path == artifact_path)
@@ -81,10 +81,10 @@ async test "file transport surfaces io failures as transport errors" {
   @async.with_task_group() <| group => {
     let root_dir = @fs.tmpdir(prefix="moonbit-email-outbox-")
     group.add_defer() <| () => {
-      @async.protect_from_cancel(() => @fs.rmdir(root_dir, recursive=true))
+      @async.protect_from_cancel(() => @fs.remove(root_dir, recursive=true))
     }
     let blocker = root_dir + "/blocker"
-    @fs.write_file(blocker, "not a directory", create_mode=CreateOrTruncate)
+    @fs.write_text(blocker, "not a directory", create_mode=CreateOrTruncate)
     let (envelope, _, encoded) = sample_message()
     let transport = @transport.FileTransport::new(blocker)
     match transport.send(envelope, encoded) {
@@ -100,10 +100,10 @@ async test "file transport send_message supports file-backed attachments" {
   @async.with_task_group() <| group => {
     let root_dir = @fs.tmpdir(prefix="moonbit-email-outbox-")
     group.add_defer() <| () => {
-      @async.protect_from_cancel(() => @fs.rmdir(root_dir, recursive=true))
+      @async.protect_from_cancel(() => @fs.remove(root_dir, recursive=true))
     }
     let attachment_path = root_dir + "/report.txt"
-    @fs.write_file(
+    @fs.write_text(
       attachment_path,
       "streamed attachment",
       create_mode=CreateOrTruncate,
@@ -133,7 +133,7 @@ async test "file transport send_message supports file-backed attachments" {
     let envelope = guard_ok(@core.Envelope::new(from, [to]))
     let transport = @transport.FileTransport::new(root_dir + "/outbox")
     let outcome = guard_ok(transport.send_message(envelope, message))
-    let disk_content = @fs.read_file(root_dir + "/outbox/message-0001.eml").text()
+    let disk_content = @fs.read_text(root_dir + "/outbox/message-0001.eml")
     assert_true(outcome.accepted == [to])
     assert_true(disk_content.contains("Content-Type: text/plain\r\n"))
     assert_true(disk_content.contains("c3RyZWFtZWQgYXR0YWNobWVudA=="))
