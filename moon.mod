@@ -1,6 +1,6 @@
 name = "moonbit-community/email"
 
-version = "0.0.3"
+version = "0.0.4"
 
 readme = "README.mbt.md"
 
